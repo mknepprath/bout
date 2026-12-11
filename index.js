@@ -8,6 +8,7 @@ const { login } = require("masto");
 const {
   TWITTER_IDS: { BOUT_BOT_ID: boutBotId },
   REPLY_TYPES: {
+    BOUT_START,
     YOU_WIN,
     MOVE_SUCCESS,
     MOVE_FAILED,
@@ -328,11 +329,14 @@ async function handleMentions(bouts, mentions) {
 
       // Compose post
       const status =
-        "Game on! You have " +
-        `${players[0].item} (#${getMove(players[0].item)}). ` +
-        `@${players[1].screen_name} has ${players[1].item} ` +
-        `(#${getMove(players[1].item)}). ` +
-        `Your move, @${players[0].screen_name}!${dev ? " (dev)" : ""}`;
+        genReply(BOUT_START, {
+          challengerName: players[0].screen_name,
+          challengerItem: players[0].item,
+          challengerMove: getMove(players[0].item),
+          opponentName: players[1].screen_name,
+          opponentItem: players[1].item,
+          opponentMove: getMove(players[1].item),
+        }) + (dev ? " (dev)" : "");
 
       save({
         bout_id: boutId,
